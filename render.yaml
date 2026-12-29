@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: subscribebox-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 1d
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: STRIPE_STARTER_MONTHLY_PRICE_ID
+        sync: false
+      - key: STRIPE_STARTER_YEARLY_PRICE_ID
+        sync: false
+      - key: STRIPE_PRO_MONTHLY_PRICE_ID
+        sync: false
+      - key: STRIPE_PRO_YEARLY_PRICE_ID
+        sync: false
+      - key: STRIPE_ENTERPRISE_MONTHLY_PRICE_ID
+        sync: false
+      - key: STRIPE_ENTERPRISE_YEARLY_PRICE_ID
+        sync: false
+      - key: ENABLE_CHURN_CRON
+        value: "false"
+      - key: CHURN_CRON_SCHEDULE
+        value: "0 2 * * *"
+      - key: CHURN_CRON_TIMEZONE
+        value: UTC
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: SubscribeBox
+      - key: EMAIL_FROM_ADDRESS
+        sync: false
+
