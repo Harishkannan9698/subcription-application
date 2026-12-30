@@ -9,6 +9,7 @@ import { User } from '../models/User.js';
 import { buildCustomerRetentionContext } from '../services/customerContextService.js';
 import { sendRetentionEmail } from '../services/emailService.js';
 import { generateRetentionRecommendation } from '../services/geminiRetentionService.js';
+import { createNotification } from '../services/notificationService.js';
 import { RISK_LEVELS } from '../utils/churnConstants.js';
 
 const MAX_PAGE_LIMIT = 50;
@@ -343,12 +344,25 @@ export async function updateRecommendation(req, res, next) {
       doc.adminNotes = String(adminNotes).trim().slice(0, 1000);
     }
 
+    const previousStatus = doc.status;
     doc.reviewedBy = req.user.id;
     doc.reviewedAt = new Date();
     await doc.save();
 
     await doc.populate('user', 'name email');
     await doc.populate('reviewedBy', 'name email');
+
+    // Notify the approving admin (never leak internal retention drafts to customers).
+    if (status === 'approved' && previousStatus !== 'approved') {
+      createNotification({
+        userId: req.user.id,
+        type: 'retention_approved',
+        title: 'Retention draft approved',
+        message: `Draft for ${doc.user?.name || 'customer'} is approved and ready to review before sending.`,
+        link: '/admin/retention',
+        idempotencyKey: `notif-retention-approved-${doc._id.toString()}-${Date.now()}`,
+      });
+    }
 
     return res.status(200).json({
       success: true,

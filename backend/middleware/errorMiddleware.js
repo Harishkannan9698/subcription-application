@@ -1,11 +1,12 @@
 import { env } from '../config/env.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Centralized error-handling middleware.
  * Returns a consistent JSON error structure without leaking secrets or
- * production stack traces.
+ * production stack traces. Logs structured metadata with requestId.
  */
-export function errorMiddleware(err, _req, res, _next) {
+export function errorMiddleware(err, req, res, _next) {
   let statusCode = err.statusCode || (res.statusCode >= 400 ? res.statusCode : 500);
   let code = err.code || 'INTERNAL_SERVER_ERROR';
   let message = err.message || 'An unexpected server error occurred.';
@@ -36,13 +37,20 @@ export function errorMiddleware(err, _req, res, _next) {
     statusCode = 403;
   }
 
+  // Log server errors with safe structured metadata (no secrets/stack leaked to client in prod).
+  if (statusCode >= 500) {
+    logger.error('api_error', err.message || 'Unhandled server error', {
+      requestId: req?.requestId || null,
+      code,
+      statusCode,
+      method: req?.method || null,
+      path: req?.originalUrl?.split('?')[0] || null,
+    });
+  }
+
   // Avoid exposing raw internal error details in production
   if (env.isProduction && statusCode >= 500) {
     message = 'Internal server error.';
-  }
-
-  if (!env.isProduction && statusCode >= 500) {
-    console.error(`[ERROR] ${err.stack || err.message}`);
   }
 
   const responseBody = {
@@ -51,6 +59,7 @@ export function errorMiddleware(err, _req, res, _next) {
     error: {
       code,
       statusCode,
+      ...(req?.requestId ? { requestId: req.requestId } : {}),
     },
   };
 

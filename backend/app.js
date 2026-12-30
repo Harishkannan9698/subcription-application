@@ -12,11 +12,14 @@ import churnRoutes from './routes/churnRoutes.js';
 import emailRoutes from './routes/emailRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import invoiceRoutes from './routes/invoiceRoutes.js';
+import notificationRoutes from './routes/notificationRoutes.js';
 import reportRoutes from './routes/reportRoutes.js';
 import retentionRoutes from './routes/retentionRoutes.js';
+import searchRoutes from './routes/searchRoutes.js';
 import stripeWebhookRoutes from './routes/stripeWebhookRoutes.js';
 import subscriptionRoutes from './routes/subscriptionRoutes.js';
 import { apiRateLimiter } from './middleware/rateLimitMiddleware.js';
+import { requestIdMiddleware } from './middleware/requestIdMiddleware.js';
 import { notFoundMiddleware } from './middleware/notFoundMiddleware.js';
 import { errorMiddleware } from './middleware/errorMiddleware.js';
 
@@ -27,6 +30,9 @@ app.set('trust proxy', 1);
 
 // Security: hide Express version header so attackers get less server fingerprint info.
 app.disable('x-powered-by');
+
+// Observability: attach safe correlation ID to every request and response.
+app.use(requestIdMiddleware);
 
 // Security: set protective HTTP headers (X-Content-Type-Options, HSTS, etc.).
 app.use(helmet());
@@ -76,7 +82,9 @@ app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
 app.use('/api/invoices', invoiceRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin/invoices', adminInvoiceRoutes);
+app.use('/api/admin/search', searchRoutes);
 app.use('/api/activity', activityRoutes);
 app.use('/api/admin/activity', adminActivityRoutes);
 app.use('/api/admin/churn', churnRoutes);

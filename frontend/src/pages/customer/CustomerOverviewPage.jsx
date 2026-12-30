@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { StatCard } from '../../components/dashboard/StatCard';
+import { CustomerOnboardingModal } from '../../components/onboarding/CustomerOnboardingModal';
 import { DataTable } from '../../components/tables/DataTable';
 import { Pagination } from '../../components/tables/Pagination';
 import { Badge } from '../../components/ui/Badge';
@@ -46,8 +47,9 @@ function formatDateTime(value) {
 }
 
 export function CustomerOverviewPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   useActivityTracking('viewed_dashboard');
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
 
   const [subscription, setSubscription] = useState(null);
   const [summary, setSummary] = useState(null);
@@ -117,6 +119,23 @@ export function CustomerOverviewPage() {
     },
   ];
 
+  const trialDaysLeft =
+    subscription?.status === 'trialing' && subscription?.trialEnd
+      ? Math.max(
+          0,
+          Math.ceil(
+            (new Date(subscription.trialEnd).getTime() - Date.now()) /
+              (24 * 60 * 60 * 1000)
+          )
+        )
+      : null;
+
+  const showOnboarding =
+    Boolean(user) &&
+    user.role === 'customer' &&
+    user.onboardingCompleted === false &&
+    !onboardingDismissed;
+
   return (
     <div className="stack">
       <div className="row-between">
@@ -130,6 +149,41 @@ export function CustomerOverviewPage() {
           Refresh
         </Button>
       </div>
+
+      {subscription?.status === 'past_due' ? (
+        <div className="demo-alert" role="alert" style={{ backgroundColor: 'var(--color-danger-soft)', borderColor: 'rgba(239,68,68,0.35)', color: '#FCA5A5' }}>
+          <AlertCircle size={17} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <div className="row-between" style={{ width: '100%', gap: '0.75rem' }}>
+            <span>Payment failed on your subscription. Update your payment method to avoid interruption.</span>
+            <Link to="/customer/billing">
+              <Button variant="secondary" size="sm">View Billing</Button>
+            </Link>
+          </div>
+        </div>
+      ) : trialDaysLeft !== null ? (
+        <div className="demo-alert" role="status" style={{ backgroundColor: 'var(--color-primary-soft)', borderColor: 'rgba(139,92,246,0.35)', color: '#DDD6FE' }}>
+          <Clock size={17} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <div className="row-between" style={{ width: '100%', gap: '0.75rem' }}>
+            <span>
+              <strong>{trialDaysLeft === 0 ? 'Trial ends today' : `${trialDaysLeft} day${trialDaysLeft === 1 ? '' : 's'} remaining on your free trial`}</strong>
+              {subscription.trialEnd ? ` (ends ${formatDate(subscription.trialEnd)}).` : '.'}
+            </span>
+            <Link to="/customer/subscription">
+              <Button variant="secondary" size="sm">Manage Trial</Button>
+            </Link>
+          </div>
+        </div>
+      ) : subscription?.cancelAtPeriodEnd ? (
+        <div className="demo-alert" role="status" style={{ backgroundColor: 'rgba(245,158,11,0.12)', borderColor: 'rgba(245,158,11,0.35)', color: '#FDE68A' }}>
+          <AlertCircle size={17} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <div className="row-between" style={{ width: '100%', gap: '0.75rem' }}>
+            <span>Your subscription is scheduled to cancel on {formatDate(subscription.currentPeriodEnd)}.</span>
+            <Link to="/customer/subscription">
+              <Button variant="secondary" size="sm">Resume Plan</Button>
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       <div className="stats-grid">
         <StatCard
@@ -300,6 +354,15 @@ export function CustomerOverviewPage() {
           </>
         )}
       </Card>
+
+      <CustomerOnboardingModal
+        isOpen={showOnboarding}
+        userName={user?.name}
+        onCompleted={async () => {
+          setOnboardingDismissed(true);
+          await refreshUser();
+        }}
+      />
     </div>
   );
 }

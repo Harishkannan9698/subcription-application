@@ -54,6 +54,9 @@ export function CustomerLayout() {
 
   return (
     <div className="dashboard-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Sidebar
         roleLabel="Customer"
         roleVariant="customer"
@@ -75,7 +78,7 @@ export function CustomerLayout() {
           onLogout={() => setLogoutOpen(true)}
         />
 
-        <main className="dashboard-main page-enter">
+        <main id="main-content" className="dashboard-main page-enter" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

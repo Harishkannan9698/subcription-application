@@ -64,6 +64,9 @@ export function AdminLayout() {
 
   return (
     <div className="dashboard-shell">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
       <Sidebar
         roleLabel="Administrator"
         roleVariant="admin"
@@ -82,9 +85,10 @@ export function AdminLayout() {
           onOpenMobileMenu={() => setMobileOpen(true)}
           settingsPath="/admin/settings"
           onLogout={() => setLogoutOpen(true)}
+          showGlobalSearch
         />
 
-        <main className="dashboard-main page-enter">
+        <main id="main-content" className="dashboard-main page-enter" tabIndex={-1}>
           <Outlet />
         </main>
       </div>

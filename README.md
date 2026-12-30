@@ -351,6 +351,14 @@ Full breakdown of AI-assisted development vs. in-application Gemini AI vs. deter
 - **[docs/ai-tools-and-usage.md](docs/ai-tools-and-usage.md)**
 
 Additional project materials:
+- **[docs/user-guide.md](docs/user-guide.md)** (customer onboarding, trial countdown, billing & notifications)
+- **[docs/admin-guide.md](docs/admin-guide.md)** (global search, analytics, churn, AI retention & reports)
+- **[docs/accessibility.md](docs/accessibility.md)** (WCAG 2.2 AA practical review)
+- **[docs/performance-optimizations.md](docs/performance-optimizations.md)** (code splitting, debouncing, streaming & indexes)
+- **[docs/technical-explanation.md](docs/technical-explanation.md)** (simple guide to every module)
+- **[docs/viva-questions.md](docs/viva-questions.md)** (45 evaluation Q&A)
+- **[docs/demo-troubleshooting.md](docs/demo-troubleshooting.md)** (10 demo failure scenarios)
+- **[docs/final-submission-report.md](docs/final-submission-report.md)** (scorecard & submission status)
 - **[docs/demo-video-script.md](docs/demo-video-script.md)** (2-minute demo script)
 - **[docs/project-presentation.md](docs/project-presentation.md)** (16-slide presentation notes)
 - **[docs/submission-checklist.md](docs/submission-checklist.md)** (final submission checklist)

@@ -10,6 +10,7 @@ import {
   sendSubscriptionCreatedEmail,
   sendSubscriptionRenewedEmail,
 } from '../services/emailService.js';
+import { createNotification } from '../services/notificationService.js';
 import {
   syncInvoiceFromStripe,
   syncSubscriptionFromStripe,
@@ -106,6 +107,16 @@ export async function handleStripeWebhook(req, res) {
       case 'customer.subscription.created': {
         const subDoc = await syncSubscriptionFromStripe(object);
         if (subDoc) {
+          if (subDoc.status === 'trialing') {
+            createNotification({
+              userId: subDoc.user,
+              type: 'trial_ending',
+              title: '7-day free trial started',
+              message: `Your ${subDoc.planId} trial is active${subDoc.trialEnd ? ` until ${new Date(subDoc.trialEnd).toISOString().slice(0, 10)}` : ''}.`,
+              link: '/customer/subscription',
+              idempotencyKey: `notif-${event.id}-trial_started`,
+            });
+          }
           const userDoc = await User.findById(subDoc.user).select('name email');
           if (userDoc?.email) {
             sendSubscriptionCreatedEmail({
@@ -128,6 +139,14 @@ export async function handleStripeWebhook(req, res) {
       case 'customer.subscription.deleted': {
         const subDoc = await syncSubscriptionFromStripe(object);
         if (subDoc) {
+          createNotification({
+            userId: subDoc.user,
+            type: 'subscription_canceled',
+            title: 'Subscription canceled',
+            message: `Your ${subDoc.planId} subscription has ended.`,
+            link: '/pricing',
+            idempotencyKey: `notif-${event.id}-sub_canceled`,
+          });
           const userDoc = await User.findById(subDoc.user).select('name email');
           if (userDoc?.email) {
             sendSubscriptionCanceledEmail({
@@ -145,6 +164,20 @@ export async function handleStripeWebhook(req, res) {
       case 'invoice.paid': {
         const invDoc = await syncInvoiceFromStripe(object, stripe);
         if (invDoc && invDoc.amountPaid > 0) {
+          createNotification({
+            userId: invDoc.user,
+            type:
+              object.billing_reason === 'subscription_cycle'
+                ? 'subscription_renewed'
+                : 'payment_succeeded',
+            title:
+              object.billing_reason === 'subscription_cycle'
+                ? 'Subscription renewed'
+                : 'Payment succeeded',
+            message: `Invoice ${invDoc.invoiceNumber || invDoc.stripeInvoiceId} (${invDoc.currency.toUpperCase()} ${invDoc.amountPaid.toFixed(2)}) has been paid.`,
+            link: '/customer/billing',
+            idempotencyKey: `notif-${event.id}-invoice_paid`,
+          });
           const userDoc = await User.findById(invDoc.user).select('name email');
           if (userDoc?.email) {
             sendPaymentSuccessEmail({
@@ -176,6 +209,14 @@ export async function handleStripeWebhook(req, res) {
       case 'invoice.payment_failed': {
         const invDoc = await syncInvoiceFromStripe(object, stripe);
         if (invDoc) {
+          createNotification({
+            userId: invDoc.user,
+            type: 'payment_failed',
+            title: 'Payment failed',
+            message: `Payment for invoice ${invDoc.invoiceNumber || invDoc.stripeInvoiceId} could not be processed. Please update your payment method.`,
+            link: '/customer/billing',
+            idempotencyKey: `notif-${event.id}-payment_failed`,
+          });
           const userDoc = await User.findById(invDoc.user).select('name email');
           if (userDoc?.email) {
             sendPaymentFailedEmail({

@@ -54,6 +54,14 @@ const userSchema = new mongoose.Schema(
       subscriptionEmailsEnabled: { type: Boolean, default: true },
       productUpdatesEnabled: { type: Boolean, default: false },
     },
+    onboardingCompleted: {
+      type: Boolean,
+      default: false,
+    },
+    onboardingCompletedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -98,6 +106,8 @@ userSchema.methods.toSafeObject = function toSafeObject() {
       productUpdatesEnabled:
         this.notificationPreferences?.productUpdatesEnabled ?? false,
     },
+    onboardingCompleted: Boolean(this.onboardingCompleted),
+    onboardingCompletedAt: this.onboardingCompletedAt || null,
     lastLoginAt: this.lastLoginAt,
     createdAt: this.createdAt,
     updatedAt: this.updatedAt,

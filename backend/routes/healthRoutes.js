@@ -5,8 +5,36 @@ import { getDatabaseStatus } from '../config/db.js';
 const router = express.Router();
 
 /**
+ * GET /api/health/live
+ * Liveness probe: indicates whether the Node.js process is up and responsive.
+ */
+router.get('/live', (_req, res) => {
+  res.status(200).json({
+    success: true,
+    status: 'alive',
+    uptimeSeconds: Math.floor(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+/**
+ * GET /api/health/ready
+ * Readiness probe: returns 200 only when MongoDB is connected and ready to serve traffic.
+ */
+router.get('/ready', (_req, res) => {
+  const databaseStatus = getDatabaseStatus();
+  const ready = databaseStatus === 'connected';
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    status: ready ? 'ready' : 'not_ready',
+    database: databaseStatus,
+    timestamp: new Date().toISOString(),
+  });
+});
+
+/**
  * GET /api/health
- * Reports real server status and live Mongoose connection state.
+ * Combined safe health status (no secrets or internal host details exposed).
  */
 router.get('/', (_req, res) => {
   const databaseStatus = getDatabaseStatus();
@@ -23,10 +51,10 @@ router.get('/', (_req, res) => {
       environment: env.nodeEnv,
       server: 'online',
       database: databaseStatus,
+      uptimeSeconds: Math.floor(process.uptime()),
       timestamp: new Date().toISOString(),
     },
   });
 });
 
 export default router;
-

@@ -1,8 +1,10 @@
-import { Bell, LogOut, Menu, Search, Settings, User } from 'lucide-react';
+import { useState } from 'react';
+import { LogOut, Menu, Search, Settings, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Dropdown } from '../ui/Dropdown';
+import { GlobalSearchModal } from './GlobalSearchModal';
+import { NotificationCenter } from './NotificationCenter';
 import { getInitials } from '../../utils/formatters';
-import { useToast } from '../../hooks/useToast';
 
 export function DashboardHeader({
   title,
@@ -13,9 +15,10 @@ export function DashboardHeader({
   switchPath,
   switchLabel,
   onLogout,
+  showGlobalSearch = false,
 }) {
   const navigate = useNavigate();
-  const { showToast } = useToast();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <header className="dash-header">
@@ -26,75 +29,26 @@ export function DashboardHeader({
           aria-label="Open navigation menu"
           onClick={onOpenMobileMenu}
         >
-          <Menu size={18} />
+          <Menu size={18} aria-hidden="true" />
         </button>
         <h1 className="dash-header__title">{title}</h1>
       </div>
 
       <div className="dash-header__right">
-        <div className="dash-header__search">
-          <div className="search-bar">
-            <Search size={14} className="search-bar__icon" aria-hidden="true" />
-            <input
-              type="text"
-              className="input input--with-left"
-              placeholder="Quick search (demo)..."
-              aria-label="Dashboard quick search placeholder"
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && event.currentTarget.value.trim()) {
-                  showToast({
-                    title: 'Demo Search',
-                    message: `Global search for "${event.currentTarget.value.trim()}" will connect to the API in a later step.`,
-                    variant: 'info',
-                  });
-                }
-              }}
-            />
-          </div>
-        </div>
+        {showGlobalSearch ? (
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            aria-label="Open global admin search"
+            onClick={() => setSearchOpen(true)}
+            style={{ gap: '0.45rem' }}
+          >
+            <Search size={14} aria-hidden="true" />
+            <span>Search...</span>
+          </button>
+        ) : null}
 
-        <Dropdown
-          trigger={
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Notifications"
-            >
-              <Bell size={17} />
-              <span className="notif-dot" aria-hidden="true" />
-            </button>
-          }
-        >
-          <div className="dropdown__header">
-            <div className="text-sm font-semibold">Notifications (Demo)</div>
-          </div>
-          <button
-            type="button"
-            className="dropdown__item"
-            onClick={() =>
-              showToast({
-                title: 'Notification Preview',
-                message: 'Demo alert: 5 days remaining on Professional trial.',
-                variant: 'info',
-              })
-            }
-          >
-            Trial reminder: 5 days remaining
-          </button>
-          <button
-            type="button"
-            className="dropdown__item"
-            onClick={() =>
-              showToast({
-                title: 'Notification Preview',
-                message: 'Demo alert: 3 high-risk churn accounts need review.',
-                variant: 'warning',
-              })
-            }
-          >
-            3 high-risk accounts flagged
-          </button>
-        </Dropdown>
+        <NotificationCenter />
 
         <Dropdown
           trigger={
@@ -151,7 +105,10 @@ export function DashboardHeader({
           </button>
         </Dropdown>
       </div>
+
+      {showGlobalSearch ? (
+        <GlobalSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+      ) : null}
     </header>
   );
 }
-

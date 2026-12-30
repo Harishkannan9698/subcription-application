@@ -13,6 +13,7 @@ import {
 import { User } from '../models/User.js';
 
 const MAX_PAGE_LIMIT = 50;
+const MAX_EMAIL_RETRIES = 3;
 const activeRetries = new Set();
 
 function escapeRegex(value = '') {
@@ -271,6 +272,14 @@ export async function retryFailedEmail(req, res, next) {
         message:
           'Only failed emails are eligible for manual retry. Sent or in-flight messages cannot be retried.',
         error: { code: 'RETRY_NOT_ELIGIBLE', statusCode: 400 },
+      });
+    }
+
+    if ((doc.retryCount || 0) >= MAX_EMAIL_RETRIES) {
+      return res.status(429).json({
+        success: false,
+        message: `Maximum retry limit (${MAX_EMAIL_RETRIES}) reached for this email. Verify recipient address or SMTP configuration before creating a new message.`,
+        error: { code: 'MAX_RETRIES_REACHED', statusCode: 429 },
       });
     }
 

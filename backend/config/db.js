@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
+import { logger } from '../utils/logger.js';
 
 const CONNECTION_STATES = {
   0: 'disconnected',
@@ -30,15 +31,21 @@ function registerConnectionListeners() {
   }
 
   mongoose.connection.on('connected', () => {
-    console.log('[DB] MongoDB connected successfully.');
+    logger.info('database', 'MongoDB connected successfully.');
+  });
+
+  mongoose.connection.on('reconnected', () => {
+    logger.info('database', 'MongoDB reconnected.');
   });
 
   mongoose.connection.on('disconnected', () => {
-    console.warn('[DB] MongoDB disconnected.');
+    logger.warn('database', 'MongoDB disconnected.');
   });
 
   mongoose.connection.on('error', (error) => {
-    console.error(`[DB] MongoDB connection error: ${sanitizeErrorMessage(error.message)}`);
+    logger.error('database', 'MongoDB connection error.', {
+      error: sanitizeErrorMessage(error.message),
+    });
   });
 
   listenersRegistered = true;
@@ -61,6 +68,9 @@ export async function connectDatabase() {
   try {
     await mongoose.connect(env.mongoUri, {
       serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 10000,
+      socketTimeoutMS: 20000,
+      maxPoolSize: 10,
     });
 
     return { connected: true, error: null };

@@ -188,3 +188,34 @@ export function adminAccessCheck(req, res) {
   });
 }
 
+/**
+ * PATCH /api/auth/onboarding
+ * Persists first-time customer onboarding completion (or skip) in MongoDB.
+ */
+export async function completeOnboarding(req, res, next) {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Account not found.',
+        error: { code: 'USER_NOT_FOUND', statusCode: 404 },
+      });
+    }
+
+    if (!user.onboardingCompleted) {
+      user.onboardingCompleted = true;
+      user.onboardingCompletedAt = new Date();
+      await user.save({ validateBeforeSave: false });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Onboarding status saved.',
+      data: { user: user.toSafeObject() },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+

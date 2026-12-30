@@ -27,7 +27,11 @@ export const apiRateLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   skip(req) {
-    return req.path === '/health';
+    return (
+      req.path === '/health' ||
+      req.path === '/health/live' ||
+      req.path === '/health/ready'
+    );
   },
   message: {
     success: false,

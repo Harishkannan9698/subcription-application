@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   adminAccessCheck,
+  completeOnboarding,
   customerAccessCheck,
   getMe,
   login,
@@ -31,6 +32,7 @@ router.get('/me', authenticate, getMe);
 router.post('/logout', authenticate, logout);
 router.get('/notification-preferences', authenticate, getNotificationPreferences);
 router.patch('/notification-preferences', authenticate, updateNotificationPreferences);
+router.patch('/onboarding', authenticate, authorizeRoles('customer'), completeOnboarding);
 
 // Example role-protected endpoints for backend RBAC verification
 router.get(

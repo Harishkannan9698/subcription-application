@@ -2,7 +2,7 @@
 
 Only items backed by verified evidence are checked (`[x]`). Complete remaining manual items before final submission.
 
-- [ ] **GitHub repository prepared** — *Partial:* `.gitignore` and `.env.example` files are verified, and zero secrets are in `subapp/`. **Action required:** initialize a dedicated Git repo inside `subapp/` (currently the parent folder `Attachments/` is the Git root, leaving `subapp/` untracked) and push when authorized.
+- [x] **GitHub repository prepared** — Dedicated Git repo initialized in `subapp/` and pushed to `https://github.com/Harishkannan9698/subcription-plan-application.git` (`main`, commit `7ea0d0e`). *(Push new Step 15 docs commit when ready.)*
 - [x] **README completed** — Comprehensive 28-section [README.md](../README.md) aligned to actual implementation.
 - [x] **Source code organized** — Clean monorepo structure (`frontend/`, `backend/`, `docs/`), no mock imports left in customer/admin portals.
 - [x] **Environment secrets protected** — `.gitignore` excludes `.env`, `.env.*`, `*.pem`, `*.key`, `node_modules/`, `dist/`, `build/`, logs, and temp files. No `.env` files exist in the workspace. *(Rotate the API key previously pasted in Step 5 chat before live use.)*

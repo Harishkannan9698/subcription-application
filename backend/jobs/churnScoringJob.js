@@ -1,6 +1,7 @@
 import cron from 'node-cron';
 import { env } from '../config/env.js';
 import { calculateAllCustomerChurnRisks } from '../services/churnScoringService.js';
+import { logger } from '../utils/logger.js';
 
 let scheduledTask = null;
 let isRunning = false;
@@ -21,9 +22,7 @@ export async function executeChurnAssessmentRun(trigger = 'manual') {
 
   isRunning = true;
   const startedAt = new Date();
-  console.log(
-    `[CHURN JOB] Starting churn risk assessment (trigger: ${trigger}) at ${startedAt.toISOString()}`
-  );
+  logger.info('churn_job', 'Starting churn risk assessment', { trigger });
 
   try {
     const summary = await calculateAllCustomerChurnRisks();
@@ -33,9 +32,14 @@ export async function executeChurnAssessmentRun(trigger = 'manual') {
       ...summary,
     };
 
-    console.log(
-      `[CHURN JOB] Completed: eligible=${summary.totalEligible}, succeeded=${summary.succeeded}, skipped=${summary.skipped}, failed=${summary.failed}, duration=${summary.durationMs}ms`
-    );
+    logger.info('churn_job', 'Completed churn risk assessment', {
+      trigger,
+      eligible: summary.totalEligible,
+      succeeded: summary.succeeded,
+      skipped: summary.skipped,
+      failed: summary.failed,
+      durationMs: summary.durationMs,
+    });
 
     return {
       started: true,
@@ -43,7 +47,10 @@ export async function executeChurnAssessmentRun(trigger = 'manual') {
       summary: lastRunSummary,
     };
   } catch (error) {
-    console.error(`[CHURN JOB] Run failed: ${error.message}`);
+    logger.error('churn_job', 'Churn assessment run failed', {
+      trigger,
+      error: error.message,
+    });
     throw error;
   } finally {
     isRunning = false;

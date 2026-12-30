@@ -52,7 +52,10 @@ export function getStripeClient() {
   }
 
   if (!stripeInstance) {
-    stripeInstance = new Stripe(env.stripeSecretKey);
+    stripeInstance = new Stripe(env.stripeSecretKey, {
+      timeout: 15000,
+      maxNetworkRetries: 2,
+    });
   }
 
   return stripeInstance;
