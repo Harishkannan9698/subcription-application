@@ -106,7 +106,7 @@ export function AuthProvider({ children }) {
 
       return { success: true, user: nextUser, message: payload.message };
     } catch (error) {
-      const parsed = extractApiError(error, 'Invalid email or password.');
+      const parsed = extractApiError(error, 'Unable to sign in right now. Please try again.');
       return { success: false, ...parsed };
     }
   }, []);

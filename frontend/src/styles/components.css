@@ -330,6 +330,17 @@
   box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
 }
 
+/* Keep Chrome/Edge autofilled inputs consistent with the dark SaaS theme. */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus,
+.input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset;
+  -webkit-text-fill-color: var(--color-text);
+  caret-color: var(--color-text);
+  transition: background-color 9999s ease-in-out 0s;
+}
+
 .input--error {
   border-color: var(--color-danger);
 }

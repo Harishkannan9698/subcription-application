@@ -18,9 +18,11 @@ export function extractApiError(error, fallbackMessage = 'Request failed. Please
   return {
     message:
       responseData?.message ||
-      (error?.code === 'ERR_NETWORK'
-        ? 'Unable to connect to the backend server. Ensure the API is running.'
-        : fallbackMessage),
+      (error?.code === 'ECONNABORTED'
+        ? 'The server took too long to respond. Verify MongoDB is connected and try again.'
+        : error?.code === 'ERR_NETWORK'
+          ? 'Unable to connect to the backend server. Ensure the API is running.'
+          : fallbackMessage),
     code: responseData?.error?.code || 'REQUEST_ERROR',
     status: error?.response?.status || 0,
     fieldErrors,

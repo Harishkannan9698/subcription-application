@@ -1,6 +1,23 @@
+import { getDatabaseStatus } from '../config/db.js';
 import { User } from '../models/User.js';
 import { recordAction } from '../services/activityService.js';
 import { generateToken } from '../utils/tokenUtils.js';
+
+function ensureDatabaseReady(res) {
+  if (getDatabaseStatus() !== 'connected') {
+    res.status(503).json({
+      success: false,
+      message:
+        'Database is currently unavailable. Configure a valid MONGODB_URI in backend/.env and try again.',
+      error: {
+        code: 'DATABASE_UNAVAILABLE',
+        statusCode: 503,
+      },
+    });
+    return false;
+  }
+  return true;
+}
 
 /**
  * POST /api/auth/register
@@ -8,6 +25,7 @@ import { generateToken } from '../utils/tokenUtils.js';
  */
 export async function register(req, res, next) {
   try {
+    if (!ensureDatabaseReady(res)) return;
     const name = req.body.name.trim();
     const email = req.body.email.trim().toLowerCase();
     const { password } = req.body;
@@ -38,7 +56,7 @@ export async function register(req, res, next) {
 
     return res.status(201).json({
       success: true,
-      message: 'Customer account registered successfully.',
+      message: 'Account has been created',
       data: {
         token,
         user: user.toSafeObject(),
@@ -65,6 +83,7 @@ export async function register(req, res, next) {
  */
 export async function login(req, res, next) {
   try {
+    if (!ensureDatabaseReady(res)) return;
     const email = req.body.email.trim().toLowerCase();
     const { password } = req.body;
 

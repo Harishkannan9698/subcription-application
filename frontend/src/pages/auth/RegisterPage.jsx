@@ -78,7 +78,7 @@ export function RegisterPage() {
     }
 
     showToast({
-      title: 'Account Created',
+      title: 'Account has been created',
       message: `Welcome to SubscribeBox, ${result.user.name}!`,
       variant: 'success',
     });
