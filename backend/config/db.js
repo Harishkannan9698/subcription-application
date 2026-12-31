@@ -67,8 +67,8 @@ export async function connectDatabase() {
 
   try {
     await mongoose.connect(env.mongoUri, {
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 15000,
       socketTimeoutMS: 20000,
       maxPoolSize: 10,
     });

@@ -232,6 +232,13 @@ try {
         SYSTEMROOT: process.env.SYSTEMROOT,
         NODE_ENV: 'production',
         PORT: '5098',
+        // Explicitly set empty strings so dotenv.config() does not load local backend/.env values.
+        MONGODB_URI: '',
+        MONGO_URI: '',
+        JWT_SECRET: '',
+        FRONTEND_URL: '',
+        STRIPE_SECRET_KEY: '',
+        GEMINI_API_KEY: '',
       },
       encoding: 'utf8',
       timeout: 30000,
